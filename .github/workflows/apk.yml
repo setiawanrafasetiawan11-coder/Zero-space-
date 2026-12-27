@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,7 +12,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - run: unzip GameBooster.zip && cd GameBooster && gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ZeroSpace
-          path: GameBooster/app/build/outputs/apk/debug/app-debug.apk
+      - run: cp GameBooster/app/build/outputs/apk/debug/app-debug.apk ZeroSpace.apk
+      - run: gh release create v${{ github.run_number }} ZeroSpace.apk --title "Zero Space" --notes "APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
+    
